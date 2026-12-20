@@ -246,7 +246,7 @@ function BillForm({ services, onSaved, setError }: any) {
           </select></div>
       </div>
       <div className="tabs">
-        {["Sab", "Repair", "Accessories", "General"].map((c) => (
+        {["Sab", ...Array.from(new Set<string>(services.map((s: Service) => s.category)))].map((c) => (
           <button key={c} className={`tab ${cat === c ? "active" : ""}`} onClick={() => setCat(c)}>{c}</button>
         ))}
       </div>
@@ -284,18 +284,18 @@ function BillForm({ services, onSaved, setError }: any) {
 }
 
 function Services({ services, reload, setError, setNotice }: any) {
-  const [form, setForm] = useState({ name: "", category: "Repair", rate: 0 });
+  const [form, setForm] = useState({ name: "", category: "General", rate: 0 });
   return (
     <section className="card">
       <h2>Services / Items</h2>
       <div className="row">
         <input placeholder="Service naam" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} style={{ padding: 10, borderRadius: 10, border: "1px solid #c9ddcf", flex: 1 }} />
         <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} style={{ padding: 10, borderRadius: 10 }}>
-          <option>Repair</option><option>Accessories</option><option>General</option>
+          <option>Repair</option><option>Accessories</option><option>Food</option><option>Drinks</option><option>Medicine</option><option>General</option>
         </select>
         <input placeholder="Rate" type="number" value={form.rate || ""} onChange={(e) => setForm({ ...form, rate: Number(e.target.value) })} style={{ padding: 10, borderRadius: 10, border: "1px solid #c9ddcf", width: 120 }} />
         <button className="btn" onClick={async () => {
-          try { await api("/api/services", { method: "POST", body: JSON.stringify(form) }); setForm({ name: "", category: "Repair", rate: 0 }); setNotice("Service add ho gayi."); await reload(); }
+          try { await api("/api/services", { method: "POST", body: JSON.stringify(form) }); setForm({ name: "", category: "General", rate: 0 }); setNotice("Service add ho gayi."); await reload(); }
           catch (err: any) { setError(err.message); }
         }}>Add</button>
       </div>
@@ -341,6 +341,7 @@ function Settings({ shop, reload, setError, setNotice }: any) {
         try { await api("/api/settings", { method: "PUT", body: JSON.stringify(form) }); setNotice("Settings save ho gayi."); await reload(); }
         catch (err: any) { setError(err.message); }
       }}>Save Settings</button>
+      <p className="muted">Shop type change karne par default items naye type ke ho jayenge; aap ke apne add kiye hue items reh jayenge.</p>
       <p className="muted">Backup: Neon database ka automatic backup hota hai. Subscription: 2 din FREE, phir Rs. 1,500/month — WhatsApp 0335-9635567 · 0319-9608782</p>
     </section>
   );
