@@ -1,5 +1,6 @@
 import { sql } from "@/lib/db";
 import { cleanInt, cleanText, getSession, jsonError } from "@/lib/auth";
+import { ensureServicesSchema, SERVICE_CATEGORIES } from "@/lib/default-services";
 
 async function requireShop() {
   const session = await getSession();
@@ -12,7 +13,10 @@ export async function POST(req: Request) {
   const body = await req.json();
   const name = cleanText(body.name, 120);
   if (!name) return jsonError("Service ka naam likhein.");
-  const category = ["Repair", "Accessories", "General"].includes(body.category) ? body.category : "Repair";
+  await ensureServicesSchema();
+  const category = (SERVICE_CATEGORIES as readonly string[]).includes(body.category)
+    ? body.category
+    : "General";
   const rows = await sql`
     INSERT INTO services (shop_id, name, category, rate)
     VALUES (${shopId}, ${name}, ${category}, ${cleanInt(body.rate)})
