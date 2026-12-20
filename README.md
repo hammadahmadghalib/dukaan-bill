@@ -85,3 +85,16 @@ admin-panel/            SEPARATE admin app, own Vercel project
   app/page.tsx          Admin dashboard UI
   app/api/*             login, overview, shops, payments, audit, export
 ```
+
+## Shop-type default items
+Signup par selected shop type ke default items seed hote hain
+(`lib/default-services.ts`): Mobile Repair (Screen/Battery/Charging Port…),
+Restaurant (Biryani/Karahi/Burger/Pizza/Chai/Cold Drink…), Pharmacy
+(Panadol/Disprin/ORS/Syrup/Bandage…). Default items `is_default=true` flag
+ke saath hote hain. Settings mein shop type change + Save karne par purane
+default items naye type ke items se replace ho jate hain; owner ke apne
+add kiye hue custom items reh jate hain. Purane accounts jin mein galat
+type ke items hain: Settings mein apna shop type dobara select karke Save
+karein, items khud theek ho jayenge. Schema change (`is_default` column +
+Food/Drinks/Medicine categories) app khud apply kar deta hai; manual
+option `db/migration-shop-type-services.sql` hai.
