@@ -27,9 +27,10 @@ CREATE TABLE IF NOT EXISTS services (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   shop_id UUID NOT NULL REFERENCES shops(id) ON DELETE CASCADE,
   name TEXT NOT NULL CHECK (char_length(name) BETWEEN 1 AND 120),
-  category TEXT NOT NULL DEFAULT 'Repair'
-    CHECK (category IN ('Repair', 'Accessories', 'General')),
+  category TEXT NOT NULL DEFAULT 'General'
+    CHECK (category IN ('Repair', 'Accessories', 'Food', 'Drinks', 'Medicine', 'General')),
   rate INTEGER NOT NULL DEFAULT 0 CHECK (rate >= 0),
+  is_default BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -116,3 +117,13 @@ CREATE INDEX IF NOT EXISTS idx_admin_actions_shop ON admin_actions(shop_id, crea
 ALTER TABLE shops ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS idx_shops_created ON shops(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_shops_last_login ON shops(last_login_at DESC);
+
+-- ===== Shop-type default services fix =====
+-- Default items are seeded per shop_type (Mobile Repair / Restaurant /
+-- Pharmacy) and flagged is_default so a shop-type change in Settings can
+-- swap the default catalog while keeping owner-added custom items.
+-- Safe to re-run on an existing database (the app also self-migrates).
+ALTER TABLE services ADD COLUMN IF NOT EXISTS is_default BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE services DROP CONSTRAINT IF EXISTS services_category_check;
+ALTER TABLE services ADD CONSTRAINT services_category_check
+  CHECK (category IN ('Repair', 'Accessories', 'Food', 'Drinks', 'Medicine', 'General'));
